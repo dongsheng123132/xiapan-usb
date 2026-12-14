@@ -6,6 +6,8 @@
 
 # U-PicoClaw · Xiapan USB
 
+**Author: He Fangsheng (贺方升 / 贺去病; also known as Dosen) · [hequbing.com](https://www.hequbing.com)** — project index: [hequbing.com/#p-u-picoclaw](https://www.hequbing.com/#p-u-picoclaw)
+
 **A portable AI USB drive: a lightweight interface, your wallet and API key, local program caching, and emergency maintenance tools.**
 
 ![Preview](https://img.shields.io/badge/version-0.5.8--portable--preview-8b6b33)

@@ -8,6 +8,8 @@
 
 **随身 AI、钱包随盘、程序缓存、断网应急、电脑维护工具包。**
 
+**作者 / Author：He Fangsheng (贺方升 / 贺去病; also known as Dosen) · [hequbing.com](https://www.hequbing.com)** — 全部开源项目：[hequbing.com/#p-u-picoclaw](https://www.hequbing.com/#p-u-picoclaw)
+
 ![Preview](https://img.shields.io/badge/version-0.5.8--portable--preview-8b6b33)
 ![Go](https://img.shields.io/badge/Go-1.24%2B-367a8d)
 ![License](https://img.shields.io/badge/license-MIT-527c46)
