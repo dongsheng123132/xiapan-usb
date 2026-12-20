@@ -23,13 +23,15 @@ type ProcessInfo struct {
 	Memory uint64 `json:"memory_bytes"`
 }
 
+const windowsProcessesScript = `[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false); ConvertTo-Json -InputObject @(Get-Process | Sort-Object WorkingSet64 -Descending | Select-Object -First 20 @{Name='pid';Expression={$_.Id}},@{Name='name';Expression={$_.ProcessName}},@{Name='memory_bytes';Expression={$_.WorkingSet64}}) -Compress`
+
 func inspectProcesses(ctx context.Context, root string) (any, error) {
 	rows := []ProcessInfo{}
 	if runtime.GOOS == "windows" {
-		script := `Get-Process | Sort-Object WorkingSet64 -Descending | Select-Object -First 20 @{Name='pid';Expression={$_.Id}},@{Name='name';Expression={$_.ProcessName}},@{Name='memory_bytes';Expression={$_.WorkingSet64}} | ConvertTo-Json -Compress`
+		script := windowsProcessesScript
 		deadline, cancel := context.WithTimeout(ctx, 8*time.Second)
 		defer cancel()
-		cmd := exec.CommandContext(deadline, "powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script)
+		cmd := exec.CommandContext(deadline, filepath.Join(nativeSystemDir(), "WindowsPowerShell", "v1.0", "powershell.exe"), "-NoProfile", "-NonInteractive", "-Command", script)
 		quietProcess(cmd)
 		var err error
 		cmd.Env, err = portableEnv(root)

@@ -1,10 +1,10 @@
 # U-PicoClaw 便携发行验证
 
-应用版本：0.5.4-portable-preview。PicoClaw：v0.3.1 / u-pico.1。2026-10-14。
+应用版本：0.5.9-portable-preview。PicoClaw：v0.3.1 / u-pico.1。2026-10-14。
 
 ## 源码与交付链路
 
-本次分支保留随身AI盘定位。远端main已转向公司IT排障产品，移除了钱包和便携工具；本分支不覆盖该产品线。自建界面、钱包、固定Pico、传统工具来自同一源码仓；发盘目录由 scripts/package-portable.py 生成。
+当前 main 是 0.5.x 随身 AI 便携主线。自建界面、钱包、固定Pico、传统工具来自同一源码仓；发盘目录由 scripts/package-portable.py 生成。
 
 构建清单记录提交、Go版本、三平台应用哈希与源码指纹；打包要求干净工作树并核对原始源码、交付源码快照与构建指纹相同。固定Pico core/launcher分别校验，打包完成后才从.building目录改名。发货data为空。
 

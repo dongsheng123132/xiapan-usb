@@ -185,6 +185,33 @@ func TestWorkspaceFilesListsFilesAndSizes(t *testing.T) {
 	}
 }
 
+func TestWorkspaceFilesRejectsOutsideAndTraversal(t *testing.T) {
+	root := t.TempDir()
+	project := filepath.Join(t.TempDir(), "project")
+	if err := os.MkdirAll(project, 0700); err != nil {
+		t.Fatal(err)
+	}
+	created := runAction(context.Background(), root, "workspace.create", map[string]any{"path": project})
+	if !created.OK {
+		t.Fatal(created.Error)
+	}
+	id := created.Data.(map[string]any)["id"].(string)
+	inside := filepath.Join(project, "child")
+	if err := os.MkdirAll(inside, 0700); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := workspaceFiles(root, id, inside); err != nil {
+		t.Fatalf("project child rejected: %v", err)
+	}
+	outside := t.TempDir()
+	if _, err := workspaceFiles(root, id, outside); err == nil {
+		t.Fatal("outside directory accepted")
+	}
+	if _, err := workspaceFiles(root, id, filepath.Join(project, "..", filepath.Base(outside))); err == nil {
+		t.Fatal("traversal outside accepted")
+	}
+}
+
 func TestWorkspaceListAvailableAndTitle(t *testing.T) {
 	root := t.TempDir()
 	realDir := filepath.Join(t.TempDir(), "docs")

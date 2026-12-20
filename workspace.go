@@ -373,6 +373,9 @@ func workspaceFiles(root, id, path string) (any, error) {
 		}
 		return nil, err
 	}
+	if !isPathWithin(proj.Path, dir) {
+		return nil, errors.New("只能查看当前项目目录内的文件")
+	}
 	entries, err := os.ReadDir(dir)
 	if err != nil {
 		return nil, err

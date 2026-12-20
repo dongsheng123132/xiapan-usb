@@ -77,3 +77,51 @@ func TestToolLaunchRejectsUnregisteredAndUnconfirmed(t *testing.T) {
 		t.Fatal("unregistered program accepted")
 	}
 }
+
+func TestPicoMCPCacheClearsOnInitializeAndKeysParams(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	s := &ChatSession{ID: uniqueID()}
+	config, stop, err := startPicoMCP(ctx, t.TempDir(), s)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer stop()
+	url := config["url"].(string)
+	auth := config["headers"].(map[string]string)["Authorization"]
+	call := func(body string) map[string]any {
+		req, err := http.NewRequest("POST", url, strings.NewReader(body))
+		if err != nil {
+			t.Fatal(err)
+		}
+		req.Header.Set("Authorization", auth)
+		resp, err := localHTTP(3 * time.Second).Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer resp.Body.Close()
+		var out map[string]any
+		if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+			t.Fatal(err)
+		}
+		return out
+	}
+	initBody := `{"jsonrpc":"2.0","id":9,"method":"initialize","params":{"protocolVersion":"2025-03-26"}}`
+	call(initBody)
+	report := `{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"maintenance_action","arguments":{"action":"report.create"}}}`
+	call(report)
+	if len(s.Pending) != 1 {
+		t.Fatalf("first action did not execute: pending=%d", len(s.Pending))
+	}
+	call(initBody)
+	inspect := `{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"maintenance_action","arguments":{"action":"system.inspect"}}}`
+	call(inspect)
+	if len(s.Messages) < 2 {
+		t.Fatalf("same id with new params was cached, messages=%d", len(s.Messages))
+	}
+	messageCount := len(s.Messages)
+	call(inspect)
+	if len(s.Messages) != messageCount {
+		t.Fatalf("same id and params did not use cache")
+	}
+}

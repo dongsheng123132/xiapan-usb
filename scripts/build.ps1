@@ -11,20 +11,17 @@ function Get-SourceEvidence {
   foreach ($file in Get-ChildItem -LiteralPath $projectRoot -File -Filter '*.go') {
     $relativePaths.Add($file.Name)
   }
-  foreach ($name in @('go.mod', 'go.sum', 'scripts/build.ps1')) {
+  foreach ($name in @('go.mod', 'go.sum')) {
     if (Test-Path -LiteralPath (Join-Path $projectRoot $name) -PathType Leaf) {
       $relativePaths.Add($name)
     }
   }
-  foreach ($file in Get-ChildItem -LiteralPath (Join-Path $projectRoot 'web') -Recurse -File) {
-    $relativePaths.Add($file.FullName.Substring($projectRoot.Length).TrimStart('\', '/').Replace('\', '/'))
-  }
-  foreach ($file in Get-ChildItem -LiteralPath (Join-Path $projectRoot 'catalog') -File -Filter '*.json') {
-    $relativePaths.Add('catalog/' + $file.Name)
-  }
-  foreach ($dir in Get-ChildItem -LiteralPath (Join-Path $projectRoot 'skills') -Directory) {
-    if (Test-Path -LiteralPath (Join-Path $dir.FullName 'SKILL.md') -PathType Leaf) {
-      $relativePaths.Add('skills/' + $dir.Name + '/SKILL.md')
+  foreach ($directory in @('web', 'catalog', 'skills', 'scripts')) {
+    foreach ($file in Get-ChildItem -LiteralPath (Join-Path $projectRoot $directory) -Recurse -File) {
+      $relative = $file.FullName.Substring($projectRoot.Length).TrimStart('\', '/').Replace('\', '/')
+      $parts = $relative.Split('/')
+      if ($parts -contains '__pycache__' -or $file.Extension -eq '.pyc' -or $file.Name -eq '.DS_Store' -or $file.Name.StartsWith('._')) { continue }
+      $relativePaths.Add($relative)
     }
   }
   $sorted = $relativePaths.ToArray()

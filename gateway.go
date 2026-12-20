@@ -127,6 +127,13 @@ func syncOwnedPicoCredentials(ctx context.Context, root string) error {
 		return nil
 	}
 	g.mu.Lock()
+	if credentialRestartDeferred(g) {
+		// restartNeeded was set by applyPicoCredential before this call; keep it
+		// set and let the next ensurePicoGateway restart after the turn drains.
+		g.restartNeeded.Store(true)
+		g.mu.Unlock()
+		return nil
+	}
 	wasRunning := g.gatewayPIDLocked() > 0
 	hadUI := picoAlive(g.launcher)
 	if !wasRunning && !hadUI {
@@ -156,6 +163,10 @@ func syncOwnedPicoCredentials(ctx context.Context, root string) error {
 		_, err = picoWebUIStart(ctx, root)
 	}
 	return err
+}
+
+func credentialRestartDeferred(g *picoGatewayRuntime) bool {
+	return g != nil && g.activeTurns.Load() > 0
 }
 
 func stopAllOwnedPicoProcesses() {

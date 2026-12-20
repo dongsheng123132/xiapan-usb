@@ -10,8 +10,8 @@
 
 **作者 / Author：He Fangsheng (贺方升 / 贺去病; also known as Dosen) · [hequbing.com](https://www.hequbing.com)** — 全部开源项目：[hequbing.com/#p-u-picoclaw](https://www.hequbing.com/#p-u-picoclaw)
 
-![Preview](https://img.shields.io/badge/version-0.5.8--portable--preview-8b6b33)
-![Go](https://img.shields.io/badge/Go-1.24%2B-367a8d)
+![Preview](https://img.shields.io/badge/version-0.5.9--dev-8b6b33)
+![Go](https://img.shields.io/badge/Go-1.27.5%2B-367a8d)
 ![License](https://img.shields.io/badge/license-MIT-527c46)
 ![AI optional](https://img.shields.io/badge/AI-optional-4c7770)
 
@@ -22,10 +22,12 @@
 
 ## 下载与安装
 
-| 发行包 | 平台 | 体积 | SHA-256 |
+**发布状态：** 本源码为 `0.5.9-portable-preview`（尚未发布）；下表是当前线上的 0.5.8 安装包及其线上 SHA-256。
+
+| 发行包 | 平台 | 体积 | SHA-256（当前线上 0.5.8；源码 0.5.9 未发布） |
 | --- | --- | --- | --- |
-| Windows 单平台包 | Windows 10/11 x64 | 29.9 MB | `a3b27987fde8fe8026661227b0c161e7097d7cccaaa6e1d3dbb18abff9615166` |
-| 通用包 | Windows + Apple Silicon macOS | 57.2 MB | `c934922c4460cf2e6e207d6d9bc8c79ad3c1682cc5a471dba9c80874ee05ce88` |
+| Windows 单平台包（当前线上 0.5.8） | Windows 10/11 x64 | 29.9 MB | `cd8975b840382a09d3d95ce20e2faf5d94142eaec735f734ed1e1347be98d22e` |
+| 通用包（当前线上 0.5.8） | Windows + Apple Silicon macOS | 57.2 MB | `c49896a7b0c626b6f3e946be854b88464956d158b69145de1b618198cf6aaaef` |
 
 下载入口：<https://usb.u-claw.org.cn/> · 版本信息：<https://usb.u-claw.org.cn/version.json>
 
@@ -88,7 +90,7 @@ exe 没有做 Windows 代码签名。Microsoft Defender 可能报 `Trojan:Win32/
 
 ## 快速开始
 
-准备 **Git 与 Go 1.24+**。Windows、Mac、Linux 都从同一个仓库开发：
+准备 **Git 与 Go 1.27.5+**。Windows、Mac、Linux 都从同一个仓库开发：
 
 ```sh
 git clone https://github.com/dongsheng123132/xiapan-usb.git
@@ -153,7 +155,7 @@ PicoClaw 工具功能按当前系统用户权限运行。维护动作由界面�
 ```powershell
 python scripts/build-picoclaw-pinned.py
 .\scripts\build.ps1
-python scripts/package-portable.py --resources "D:\已验证工具资源" --output "D:\发盘\U-PicoClaw-0.5.8-portable-preview"
+python scripts/package-portable.py --resources "D:\已验证工具资源" --output "D:\发盘\U-PicoClaw-0.5.9-portable-preview"
 ```
 
 资源目录需有清单要求的工具文件，输出必须是尚不存在的新目录。脚本校验资源、创建空白 data 并生成成品校验清单，不复制来源盘的个人数据。新母盘只使用这条配方，历史 package-genie 不再作为本产品制盘入口。准备要求与验收见 [开发指南](docs/DEVELOPMENT.md)。

@@ -8,8 +8,8 @@
 
 **軽量な AI インターフェース、持ち運べるウォレットと API キー、PC 上のプログラムキャッシュ、オフラインのメンテナンスツール。**
 
-![Preview](https://img.shields.io/badge/version-0.5.8--portable--preview-8b6b33)
-![Go](https://img.shields.io/badge/Go-1.24%2B-367a8d)
+![Preview](https://img.shields.io/badge/version-0.5.9--dev-8b6b33)
+![Go](https://img.shields.io/badge/Go-1.27.5%2B-367a8d)
 ![License](https://img.shields.io/badge/license-MIT-527c46)
 ![AI optional](https://img.shields.io/badge/AI-optional-4c7770)
 
@@ -17,6 +17,8 @@
 
 > [!NOTE]
 > **現在はプレビュー版です。** パッケージの作成手順は Windows x64、macOS Apple Silicon と Intel に対応します。Apple Silicon は ExFAT の実物 USB で起動、ファイル操作、認証情報変更後の再起動と終了を検証済みです。Intel と Finder の初回許可は未検証です。Windows のツールが Mac でも使えるわけではありません。[製品範囲（中国語）](docs/PRODUCT.md)も確認してください。
+
+**リリース状況：** このソースツリーは `0.5.9-portable-preview`（未リリース）です。現在オンラインで配布中の 0.5.8 パッケージと SHA-256 は <https://usb.u-claw.org.cn/version.json> を参照してください。
 
 ## AI と応急ツールを持ち歩く
 
@@ -34,7 +36,7 @@
 
 ## クイックスタート
 
-**Git と Go 1.24 以降**を用意してください。各 OS で同じリポジトリを使用します。
+**Git と Go 1.27.5 以降**を用意してください。各 OS で同じリポジトリを使用します。
 
 ```sh
 git clone https://github.com/dongsheng123132/xiapan-usb.git
@@ -97,7 +99,7 @@ PicoClaw のツールは現在の OS ユーザーの権限で動作します。G
 ```powershell
 python scripts/build-picoclaw-pinned.py
 .\scripts\build.ps1
-python scripts/package-portable.py --resources "D:\verified-tool-resources" --output "D:\release\U-PicoClaw-0.5.8-portable-preview"
+python scripts/package-portable.py --resources "D:\verified-tool-resources" --output "D:\release\U-PicoClaw-0.5.9-portable-preview"
 ```
 
 リソース元には固定マニフェストのツールファイルを用意し、出力にはまだ存在しないディレクトリを指定します。個人データをコピーせず、空の data と検証用ハッシュを生成します。新しいパッケージにはこの手順を使用してください。詳細は[開発ガイド（中国語）](docs/DEVELOPMENT.md)を参照してください。

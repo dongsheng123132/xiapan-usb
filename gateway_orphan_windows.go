@@ -19,6 +19,7 @@ func picoOwnedImageRoots(root string) []string {
 		bases = append(bases, dir)
 	}
 	bases = append(bases, filepath.Join(root, "runtime", "picoclaw"))
+	bases = append(bases, filepath.Join(root, "app", "runtime", "picoclaw"))
 	return bases
 }
 

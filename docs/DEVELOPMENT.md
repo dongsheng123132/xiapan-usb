@@ -4,7 +4,7 @@
 
 ## 当前产品与启动链路
 
-产品范围以 [PRODUCT.md](PRODUCT.md) 为准。`0.5.6-portable-preview` 保留自建轻量首页，并在用户点击“完整 PicoClaw”时打开固定版官方工作台；两个界面接入同一受管理的持久 Gateway。
+产品范围以 [PRODUCT.md](PRODUCT.md) 为准。`0.5.9-portable-preview` 保留自建轻量首页，并在用户点击“完整 PicoClaw”时打开固定版官方工作台；两个界面接入同一受管理的持久 Gateway。
 
 本仓对应**虾盘随身 AI Lite / U-PicoClaw**，主体验为“换台电脑，接着干”：配置、会话、记忆、技能与盘内工作接续。Pro 是品牌家族中既有的 U-Claw（OpenClaw 便携版），独立维护与发行；不要把 Pro 实现塞进 Lite，也不要将它描述成 Lite 的未完成开关。产品场景、钱包与性能口径、已实现/待验收/待开发划分统一见 [产品定位](PRODUCT.md#1-产品定位) 及该文的下一步规格。
 
@@ -65,12 +65,12 @@ git push -u origin codex/macos-portable
 
 ## 固定版本与制盘
 
-本仓程序使用 Go 1.24+。重建固定的 PicoClaw v0.3.1 核心和官方 Web UI 需要上游要求的 Go 1.25.11、Node.js `^20.19.0 || ^22.13.0 || >=24`、pnpm 10.33.0，以及 Python 3.11+。这些是维护者的构建依赖，成品用户无需安装。
+源码 go 1.24 是最低可编译版本，发版与 CI 固定使用 Go 1.27.5，以修复标准库漏洞。重建固定的 PicoClaw v0.3.1 核心和官方 Web UI 需要上游要求的 Go 1.25.11、Node.js `^20.19.0 || ^22.13.0 || >=24`、pnpm 10.33.0，以及 Python 3.11+。这些是维护者的构建依赖，成品用户无需安装。
 
 ```powershell
 python scripts/build-picoclaw-pinned.py
 .\scripts\build.ps1
-python scripts/package-portable.py --resources "D:\已验证工具资源" --output "D:\发盘\U-PicoClaw-0.5.6-portable-preview"
+python scripts/package-portable.py --resources "D:\已验证工具资源" --output "D:\发盘\U-PicoClaw-0.5.9-portable-preview"
 ```
 
 1. 固定上游构建脚本校验源码归档，安装锁定前端依赖，应用禁用自升级与 Windows launcher 进程检测的发行补丁，构建核心及 launcher 并更新同一平台清单。不在客户 U 盘执行此脚本，不改为下载 latest/nightly。
@@ -102,4 +102,6 @@ python scripts/package-portable.py --resources "D:\已验证工具资源" --outp
 - 新版钱包先用本地 fixture 验证持久化与失败分支；真实付款、到账及收费请求留作明确授权的独立验收。自动测试不自行付款或创建客户钱包，结果不输出凭证或带凭证的充值链接。
 - 对“文件整理/报告生成”验证文件内容和可回滚结果；对“断网维护”验证物理断网下的本地动作。新增任务资料检查或修复能力完成前，继续标记待开发，不把文档规格当作实现。
 
-`docs/ci.yml.example` 提供 Windows、macOS 和 Linux 核心测试与构建模板；当前仓库没有启用中的 workflow。配置 CI 后仍需保留实体 U 盘和桌面交互的独立验收记录。
+Python release tools 测试使用 `python3 scripts/test_release_tools.py`，发版构建要求 Go 1.27.5。
+
+`docs/ci.yml.example` 提供 Windows、macOS 和 Linux 核心测试与构建模板；`.github/workflows/ci.yml` 已启用。配置 CI 后仍需保留实体 U 盘和桌面交互的独立验收记录。

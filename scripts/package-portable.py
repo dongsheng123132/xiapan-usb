@@ -49,11 +49,18 @@ def copy_public_tree(source, destination):
             copy_checked(path, destination / path.relative_to(source))
 
 
+def _fingerprint_source_file(path, source_root):
+    relative = path.relative_to(source_root)
+    parts = relative.parts
+    return (path.is_file() and '__pycache__' not in parts and path.suffix != '.pyc'
+            and path.name != '.DS_Store' and not path.name.startswith('._'))
+
+
 def current_source_fingerprint(source_root=ROOT):
-    paths = list(source_root.glob('*.go')) + [source_root / 'go.mod', source_root / 'go.sum', source_root / 'scripts/build.ps1']
-    paths += [p for p in (source_root / 'web').rglob('*') if p.is_file()]
-    paths += list((source_root / 'catalog').glob('*.json')) + list((source_root / 'skills').glob('*/SKILL.md'))
-    entries = {p.relative_to(source_root).as_posix(): digest(p) for p in paths if p.is_file()}
+    paths = list(source_root.glob('*.go')) + [source_root / 'go.mod', source_root / 'go.sum']
+    for dirname in ('web', 'catalog', 'skills', 'scripts'):
+        paths += [p for p in (source_root / dirname).rglob('*') if _fingerprint_source_file(p, source_root)]
+    entries = {p.relative_to(source_root).as_posix(): digest(p) for p in paths if _fingerprint_source_file(p, source_root)}
     canonical = ''.join(name + '\0' + entries[name] + '\n' for name in sorted(entries, key=lambda n: n.encode('utf-16-be')))
     return hashlib.sha256(canonical.encode('utf-8')).hexdigest()
 
@@ -126,12 +133,7 @@ def main():
         copy_checked(ROOT / name, target / 'app' / name)
     copy_public_tree(ROOT / 'catalog', target / 'app/catalog')
     copy_checked(ROOT / 'dist/build-manifest.json', target / 'app/build-manifest.json')
-    # Whole portable app bundles (u-claw / u-dsh): copy the complete verified tree
-    # from the resources source. User data/ is never part of a resources source.
-    apps_root = resources / 'app/portable-apps'
-    if apps_root.is_dir():
-        for app in sorted(p for p in apps_root.iterdir() if p.is_dir()):
-            copy_public_tree(app, target / 'app/portable-apps' / app.name)
+    # Product scope excludes app/portable-apps bundles.
     # This known historical driver kit is optional and explicitly limited to old hardware.
     driver_source = resources / 'drivers/windows-x64/3dp-net-21.01'
     driver_dest = target / 'drivers/windows-x64/3dp-net-21.01'

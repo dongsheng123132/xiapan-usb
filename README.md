@@ -10,8 +10,8 @@
 
 **A portable AI USB drive: a lightweight interface, your wallet and API key, local program caching, and emergency maintenance tools.**
 
-![Preview](https://img.shields.io/badge/version-0.5.8--portable--preview-8b6b33)
-![Go](https://img.shields.io/badge/Go-1.24%2B-367a8d)
+![Preview](https://img.shields.io/badge/version-0.5.9--dev-8b6b33)
+![Go](https://img.shields.io/badge/Go-1.27.5%2B-367a8d)
 ![License](https://img.shields.io/badge/license-MIT-527c46)
 ![AI optional](https://img.shields.io/badge/AI-optional-4c7770)
 
@@ -22,10 +22,12 @@
 
 ## Download and install
 
-| Package | Platforms | Size | SHA-256 |
+**Release status:** this source tree is `0.5.9-portable-preview` (not released yet). The table below lists the currently published 0.5.8 packages and their live SHA-256.
+
+| Package | Platforms | Size | SHA-256 (live 0.5.8; source 0.5.9 not released) |
 | --- | --- | --- | --- |
-| Windows-only | Windows 10/11 x64 | 29.9 MB | `a3b27987fde8fe8026661227b0c161e7097d7cccaaa6e1d3dbb18abff9615166` |
-| Universal | Windows + Apple Silicon macOS | 57.2 MB | `c934922c4460cf2e6e207d6d9bc8c79ad3c1682cc5a471dba9c80874ee05ce88` |
+| Windows-only (live 0.5.8) | Windows 10/11 x64 | 29.9 MB | `cd8975b840382a09d3d95ce20e2faf5d94142eaec735f734ed1e1347be98d22e` |
+| Universal (live 0.5.8) | Windows + Apple Silicon macOS | 57.2 MB | `c49896a7b0c626b6f3e946be854b88464956d158b69145de1b618198cf6aaaef` |
 
 Download page: <https://usb.u-claw.org.cn/> · machine-readable version: <https://usb.u-claw.org.cn/version.json>
 
@@ -83,7 +85,7 @@ The navigation sidebar is visible by default, with a toggle to collapse it into 
 
 ## Quick start
 
-Install **Git and Go 1.24+**, then build the core from the same repository on Windows, macOS or Linux:
+Install **Git and Go 1.27.5+**, then build the core from the same repository on Windows, macOS or Linux:
 
 ```sh
 git clone https://github.com/dongsheng123132/xiapan-usb.git
@@ -148,7 +150,7 @@ Maintainers need Go, PowerShell and Python 3.11+. Rebuilding the frozen official
 ```powershell
 python scripts/build-picoclaw-pinned.py
 .\scripts\build.ps1
-python scripts/package-portable.py --resources "D:\verified-tool-resources" --output "D:\release\U-PicoClaw-0.5.8-portable-preview"
+python scripts/package-portable.py --resources "D:\verified-tool-resources" --output "D:\release\U-PicoClaw-0.5.9-portable-preview"
 ```
 
 The resource path must contain the approved tool files. The output must be a new directory. The packager validates hashes, creates a clean data directory and writes release checksums; it does not copy the source drive’s personal data. Use this recipe instead of the historical package-genie script. See the [development guide](docs/DEVELOPMENT.md) for prerequisites and acceptance checks.

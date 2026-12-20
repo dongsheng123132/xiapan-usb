@@ -74,7 +74,7 @@ func saveChat(root string, s *ChatSession) error {
 	s.Updated = time.Now().Format(time.RFC3339)
 	s.Version++
 	b, _ := json.MarshalIndent(s, "", "  ")
-	return replaceLocalFile(root, []string{"data", "chat", s.ID + ".json"}, b)
+	return replaceLocalFileNoBackup(root, []string{"data", "chat", s.ID + ".json"}, b)
 }
 func addMessage(s *ChatSession, role, text string) {
 	s.Messages = append(s.Messages, ChatMessage{ID: uniqueID(), Role: role, Text: text})

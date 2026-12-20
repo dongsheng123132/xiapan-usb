@@ -57,41 +57,51 @@ def main() -> int:
         raise SystemExit(f"输出已存在，拒绝覆盖：{output}")
 
     written = 0
-    with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
-        if args.comment:
-            zf.comment = args.comment.encode("utf-8")
-        for root, dirs, files in os.walk(source):
-            dirs.sort()
-            for name in sorted(files):
-                path = pathlib.Path(root) / name
-                if path.is_symlink() and not path.exists():
-                    raise SystemExit(f"悬空符号链接：{path}")
-                rel = path.relative_to(source).as_posix()
-                entry = f"{args.prefix.strip('/')}/{rel}" if args.prefix else rel
-                check(entry)
-                info = zipfile.ZipInfo(entry, date_time=_mtime(path))
-                info.create_system = 3  # Unix，这样解压端才会还原可执行位
-                info.compress_type = zipfile.ZIP_DEFLATED
-                info.external_attr = (path.stat().st_mode & 0o777) << 16
-                with open(path, "rb") as src, zf.open(info, "w", force_zip64=True) as dst:
-                    while True:
-                        chunk = src.read(CHUNK)
-                        if not chunk:
-                            break
-                        dst.write(chunk)
-                written += 1
-            for name in sorted(dirs):
-                path = pathlib.Path(root) / name
-                if not any(path.iterdir()):
-                    rel = path.relative_to(source).as_posix() + "/"
+    temporary = output.with_name(output.name + ".tmp-" + str(os.getpid()))
+    try:
+        with zipfile.ZipFile(temporary, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
+            if args.comment:
+                zf.comment = args.comment.encode("utf-8")
+            for root, dirs, files in os.walk(source):
+                if any((pathlib.Path(root) / d).is_symlink() for d in dirs):
+                    raise SystemExit(f"符号链接目录被拒绝：{root}")
+                dirs.sort()
+                for name in sorted(files):
+                    path = pathlib.Path(root) / name
+                    if path.is_symlink():
+                        raise SystemExit(f"符号链接文件被拒绝：{path}")
+                    rel = path.relative_to(source).as_posix()
                     entry = f"{args.prefix.strip('/')}/{rel}" if args.prefix else rel
                     check(entry)
-                    zf.writestr(zipfile.ZipInfo(entry, date_time=_mtime(path)), b"")
-
+                    info = zipfile.ZipInfo(entry, date_time=_mtime(path))
+                    info.create_system = 3
+                    info.compress_type = zipfile.ZIP_DEFLATED
+                    executable = (path.suffix in {".sh", ".command"}
+                                  or rel.startswith("bin/") or "/bin/" in rel
+                                  or path.stat().st_mode & 0o111)
+                    info.external_attr = (0o100755 if executable else 0o100644) << 16
+                    with open(path, "rb") as src, zf.open(info, "w", force_zip64=True) as dst:
+                        while True:
+                            chunk = src.read(CHUNK)
+                            if not chunk:
+                                break
+                            dst.write(chunk)
+                    written += 1
+                for name in sorted(dirs):
+                    path = pathlib.Path(root) / name
+                    if not any(path.iterdir()):
+                        rel = path.relative_to(source).as_posix() + "/"
+                        entry = f"{args.prefix.strip('/')}/{rel}" if args.prefix else rel
+                        check(entry)
+                        zf.writestr(zipfile.ZipInfo(entry, date_time=_mtime(path)), b"")
+        os.replace(temporary, output)
+    except BaseException:
+        if temporary.exists():
+            temporary.unlink()
+        raise
     size = output.stat().st_size
     sys.stdout.write(f"{output}\n{written} files, {size} bytes ({size / 1048576:.2f} MiB)\n")
     return 0
-
 
 def _mtime(path: pathlib.Path):
     ts = path.stat().st_mtime

@@ -57,7 +57,9 @@ func builtinToolIDs() []string {
 		ids = append(ids, t.ID)
 	}
 	for _, t := range portableTools() {
-		ids = append(ids, t.ID)
+		if t.Platform == runtime.GOOS+"/"+runtime.GOARCH {
+			ids = append(ids, t.ID)
+		}
 	}
 	return ids
 }

@@ -29,10 +29,10 @@ func writePidRecord(t *testing.T, root string, rec picoPidRecord) {
 func TestReadPicoPidRecordRejectsInvalid(t *testing.T) {
 	root := t.TempDir()
 	for name, rec := range map[string]picoPidRecord{
-		"zero pid":    {PID: 0, Port: 56919, Host: "127.0.0.1"},
-		"bad port":    {PID: 1234, Port: 70000, Host: "127.0.0.1"},
-		"bad host":    {PID: 1234, Port: 56919, Host: "0.0.0.0"},
-		"zero port":   {PID: 1234, Port: 0, Host: "127.0.0.1"},
+		"zero pid":  {PID: 0, Port: 56919, Host: "127.0.0.1"},
+		"bad port":  {PID: 1234, Port: 70000, Host: "127.0.0.1"},
+		"bad host":  {PID: 1234, Port: 56919, Host: "0.0.0.0"},
+		"zero port": {PID: 1234, Port: 0, Host: "127.0.0.1"},
 	} {
 		writePidRecord(t, root, rec)
 		if _, ok := readPicoPidRecord(root); ok {
@@ -174,15 +174,32 @@ func TestIsPathWithin(t *testing.T) {
 		path string
 		want bool
 	}{
-		"same":      {base, true},
-		"inside":    {inside, true},
-		"sibling":   {sibling, false},
-		"prefix":    {base + "-x", false},
-		"escape":    {filepath.Join(base, "..", "..", "etc"), false},
+		"same":    {base, true},
+		"inside":  {inside, true},
+		"sibling": {sibling, false},
+		"prefix":  {base + "-x", false},
+		"escape":  {filepath.Join(base, "..", "..", "etc"), false},
 	}
 	for name, tc := range cases {
 		if got := isPathWithin(base, tc.path); got != tc.want {
 			t.Fatalf("%s: isPathWithin(%q, %q) = %v, want %v", name, base, tc.path, got, tc.want)
+		}
+	}
+}
+
+func TestPicoOwnedImageRootsIncludeCurrentAndLegacyLayouts(t *testing.T) {
+	root := t.TempDir()
+	roots := picoOwnedImageRoots(root)
+	for _, expected := range []string{filepath.Join(root, "app", "runtime", "picoclaw"), filepath.Join(root, "runtime", "picoclaw")} {
+		found := false
+		for _, got := range roots {
+			if got == expected {
+				found = true
+				break
+			}
+		}
+		if !found {
+			t.Fatalf("missing owned root %q in %#v", expected, roots)
 		}
 	}
 }

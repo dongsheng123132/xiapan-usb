@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"crypto/rand"
+	"crypto/sha256"
 	"crypto/subtle"
 	"encoding/hex"
 	"encoding/json"
@@ -106,6 +107,7 @@ func startPicoMCPEndpoint(ctx context.Context, schema map[string]any, execute fu
 		var result any
 		switch request.Method {
 		case "initialize":
+			clear(cache)
 			var params struct {
 				Version string `json:"protocolVersion"`
 			}
@@ -119,7 +121,9 @@ func startPicoMCPEndpoint(ctx context.Context, schema map[string]any, execute fu
 		case "tools/list":
 			result = map[string]any{"tools": []any{map[string]any{"name": "maintenance_action", "description": "读取当前电脑和本盘资源。安装、保存报告、打开系统工具只生成待用户确认卡片；不得把申请说成执行完成。", "inputSchema": schema}}}
 		case "tools/call":
-			if v, ok := cache[string(request.ID)]; ok {
+			hash := sha256.Sum256(request.Params)
+			cacheKey := string(request.ID) + "\x00" + hex.EncodeToString(hash[:])
+			if v, ok := cache[cacheKey]; ok {
 				result = v
 				break
 			}
@@ -141,7 +145,7 @@ func startPicoMCPEndpoint(ctx context.Context, schema map[string]any, execute fu
 			if len(cache) >= 1024 {
 				clear(cache)
 			}
-			cache[string(request.ID)] = result
+			cache[cacheKey] = result
 		default:
 			rpcError(-32601, "method not found")
 			return
@@ -155,8 +159,8 @@ func startPicoMCPEndpoint(ctx context.Context, schema map[string]any, execute fu
 }
 
 func requireBuiltinTool(id string) error {
-	for _, t := range builtinTools {
-		if t.ID == id {
+	for _, candidate := range builtinToolIDs() {
+		if candidate == id {
 			return nil
 		}
 	}

@@ -166,11 +166,22 @@ func replaceLocalFile(root string, parts []string, b []byte) error {
 		if bytes.Equal(old, b) {
 			return nil
 		}
-		if _, err = newFileAtomic(root, []string{"data", "backups", uniqueID() + "-" + filepath.Base(p)}, old); err != nil {
-			return err
+		backup, keep := sanitizeBackup(parts, old)
+		if keep {
+			if _, err = newFileAtomic(root, []string{"data", "backups", uniqueID() + "-" + filepath.Base(p)}, backup); err != nil {
+				return err
+			}
 		}
 	} else if !errors.Is(readErr, os.ErrNotExist) {
 		return readErr
+	}
+	return replaceLocalFileNoBackup(root, parts, b)
+}
+
+func replaceLocalFileNoBackup(root string, parts []string, b []byte) error {
+	p, err := writablePath(root, parts...)
+	if err != nil {
+		return err
 	}
 	if err = os.MkdirAll(filepath.Dir(p), 0700); err != nil {
 		return err
@@ -192,6 +203,62 @@ func replaceLocalFile(root string, parts []string, b []byte) error {
 	}
 	return os.Rename(f.Name(), p)
 }
+func sanitizeBackup(parts []string, old []byte) ([]byte, bool) {
+	name := filepath.ToSlash(filepath.Join(parts...))
+	if strings.HasPrefix(name, "data/chat/") || name == "data/pico/.security.yml" {
+		return nil, false
+	}
+	if name == "data/wallet/device.json" {
+		var v map[string]any
+		if json.Unmarshal(old, &v) != nil {
+			return []byte(`{"_redacted":"corrupt wallet backup omitted"}`), true
+		}
+		delete(v, "apiKey")
+		delete(v, "pendingKey")
+		delete(v, "pendingFrom")
+		b, _ := json.MarshalIndent(v, "", "  ")
+		return b, true
+	}
+	if name == "data/settings/model.json" {
+		var v map[string]any
+		if json.Unmarshal(old, &v) != nil {
+			return []byte(`{"_redacted":"corrupt settings backup omitted"}`), true
+		}
+		delete(v, "api_key")
+		b, _ := json.MarshalIndent(v, "", "  ")
+		return b, true
+	}
+	return old, true
+}
+
+func purgeSecretFromBackups(root, secret string) error {
+	if secret == "" {
+		return nil
+	}
+	dir, err := writablePath(root, "data", "backups")
+	if err != nil {
+		return err
+	}
+	return filepath.Walk(dir, func(path string, info os.FileInfo, walkErr error) error {
+		if walkErr != nil {
+			if errors.Is(walkErr, os.ErrNotExist) {
+				return nil
+			}
+			return walkErr
+		}
+		if info.Mode().IsRegular() {
+			b, e := os.ReadFile(path)
+			if e != nil {
+				return e
+			}
+			if bytes.Contains(b, []byte(secret)) {
+				return os.Remove(path)
+			}
+		}
+		return nil
+	})
+}
+
 func saveWallet(root string, s WalletState) error {
 	b, _ := json.MarshalIndent(s, "", "  ")
 	return replaceLocalFile(root, []string{"data", "wallet", "device.json"}, b)
@@ -354,6 +421,7 @@ func walletAction(ctx context.Context, root, id string, input map[string]any) (a
 		}
 		return map[string]string{"api_key": s.APIKey}, nil
 	case "wallet.adopt":
+		oldKey := s.APIKey
 		if s.PendingKey != "" {
 			return nil, errors.New("请先完成未结束的钱包操作")
 		}
@@ -371,8 +439,10 @@ func walletAction(ctx context.Context, root, id string, input map[string]any) (a
 		if err = applyWalletKey(root, key); err != nil {
 			return nil, err
 		}
+		_ = purgeSecretFromBackups(root, oldKey)
 		return queryWallet(ctx, s, "已使用已有钱包；余额没有搬动"), nil
 	case "wallet.rotate":
+		oldKey := s.APIKey
 		if input["confirmed"] != true {
 			return nil, errors.New("换一把会使旧凭证失效，请明确确认")
 		}
@@ -401,6 +471,7 @@ func walletAction(ctx context.Context, root, id string, input map[string]any) (a
 		if err != nil {
 			return nil, err
 		}
+		_ = purgeSecretFromBackups(root, oldKey)
 		return queryWallet(ctx, s, "已换一把；余额仍在同一钱包，旧凭证已失效"), nil
 	case "wallet.reset":
 		if input["confirmed"] != true || input["backed_up"] != true {
@@ -415,6 +486,7 @@ func walletAction(ctx context.Context, root, id string, input map[string]any) (a
 		if err = saveWallet(root, WalletState{}); err != nil {
 			return nil, err
 		}
+		_ = purgeSecretFromBackups(root, s.APIKey)
 		return walletView(WalletState{}, "本盘钱包已移除；服务端钱包、凭证和余额保留"), nil
 	case "wallet.recharge":
 		if s.APIKey == "" {

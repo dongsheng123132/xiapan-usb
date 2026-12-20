@@ -122,6 +122,9 @@ func modelSettingsAction(ctx context.Context, root, id string, input map[string]
 		if err != nil {
 			return nil, err
 		}
+		if s.APIKey != "" && s.APIKey != next.APIKey {
+			_ = purgeSecretFromBackups(root, s.APIKey)
+		}
 		// Apply after releasing settingsLocks; consumers only merge our owned
 		// provider record and preserve the advanced UI's other providers.
 		walletLock := rootLock(&walletLocks, root)
