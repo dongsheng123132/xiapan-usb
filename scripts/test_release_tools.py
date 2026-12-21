@@ -56,12 +56,14 @@ with tempfile.TemporaryDirectory() as temporary:
     source.mkdir(parents=True)
     (source / "x.command").write_text("x", encoding="utf-8")
     (source / "x.txt").write_text("x", encoding="utf-8")
+    (source / "empty-data").mkdir()
     output = root / "release.zip"
     result = run_zip(source, output)
     assert result.returncode == 0, result.stderr
     with zipfile.ZipFile(output) as archive:
         assert archive.getinfo("x.command").external_attr >> 16 == 0o100755
         assert archive.getinfo("x.txt").external_attr >> 16 == 0o100644
+        assert archive.getinfo("empty-data/").external_attr >> 16 == 0o040755
 
     linked = root / "linked"
     linked.mkdir()

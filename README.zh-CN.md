@@ -10,7 +10,7 @@
 
 **作者 / Author：He Fangsheng (贺方升 / 贺去病; also known as Dosen) · [hequbing.com](https://www.hequbing.com)** — 全部开源项目：[hequbing.com/#p-u-picoclaw](https://www.hequbing.com/#p-u-picoclaw)
 
-![Preview](https://img.shields.io/badge/version-0.5.9--dev-8b6b33)
+![Preview](https://img.shields.io/badge/version-0.5.9--portable--preview-8b6b33)
 ![Go](https://img.shields.io/badge/Go-1.27.5%2B-367a8d)
 ![License](https://img.shields.io/badge/license-MIT-527c46)
 ![AI optional](https://img.shields.io/badge/AI-optional-4c7770)
@@ -22,12 +22,12 @@
 
 ## 下载与安装
 
-**发布状态：** 本源码为 `0.5.9-portable-preview`（尚未发布）；下表是当前线上的 0.5.8 安装包及其线上 SHA-256。
+**发布状态：** `0.5.9-portable-preview` 已发布。下表安装包包含 PicoClaw v0.3.1-u-pico.2 与 0.5.9 审计修复；SHA-256 对应 <https://usb.u-claw.org.cn/download/> 线上文件。
 
-| 发行包 | 平台 | 体积 | SHA-256（当前线上 0.5.8；源码 0.5.9 未发布） |
+| 发行包 | 平台 | 体积 | SHA-256 |
 | --- | --- | --- | --- |
-| Windows 单平台包（当前线上 0.5.8） | Windows 10/11 x64 | 29.9 MB | `cd8975b840382a09d3d95ce20e2faf5d94142eaec735f734ed1e1347be98d22e` |
-| 通用包（当前线上 0.5.8） | Windows + Apple Silicon macOS | 57.2 MB | `c49896a7b0c626b6f3e946be854b88464956d158b69145de1b618198cf6aaaef` |
+| Windows 单平台包 | Windows 10/11 x64 | 26.5 MB | `415aafaab85ee2ee20a745b8914c255407b3c90a5fbeb80bb1baec76cf50c1d4` |
+| 通用包 | Windows + Apple Silicon macOS | 51.2 MB | `367baa3a2394eb069008689ba4f48e784aa03bd3e721696333666f2dc07daf50` |
 
 下载入口：<https://usb.u-claw.org.cn/> · 版本信息：<https://usb.u-claw.org.cn/version.json>
 

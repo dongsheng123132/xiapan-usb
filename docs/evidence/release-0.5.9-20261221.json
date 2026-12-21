@@ -1,0 +1,145 @@
+{
+ "generated_at": "2026-12-21T15:22:00+08:00",
+ "product": "虾盘 u-claw lite (U-PicoClaw)",
+ "version": "0.5.9-portable-preview",
+ "git": {
+  "commits": [
+   "3ece0a8",
+   "935ead9"
+  ],
+  "tag": "v0.5.9-preview",
+  "repo": "https://github.com/dongsheng123132/xiapan-usb",
+  "branch": "fix/0.5.9-audit"
+ },
+ "components": {
+  "app": "Go 1.27.5",
+  "picoclaw": "v0.3.1-u-pico.2",
+  "picoclaw_patches": [
+   "f5b2ce7",
+   "9721c36",
+   "ff247b6",
+   "8f891d5",
+   "a680d8f",
+   "994c0ae",
+   "c4fb7a2"
+  ],
+  "deps": {
+   "golang.org/x/text": "v0.39.0",
+   "golang.org/x/crypto": "v0.53.0"
+  }
+ },
+ "release_artifact": {
+  "windows_x64": {
+   "url": "https://usb.u-claw.org.cn/download/xiapan-usb-0.5.9-preview-windows-x64.zip",
+   "file": "xiapan-usb-0.5.9-preview-windows-x64.zip",
+   "size": 26533421,
+   "sha256": "415aafaab85ee2ee20a745b8914c255407b3c90a5fbeb80bb1baec76cf50c1d4",
+   "entries": 24,
+   "files": 23,
+   "path_separator": "/",
+   "filename_encoding": "utf-8",
+   "data_dir_mode": "040755",
+   "contents": {
+    "main_program": "虾盘.exe 9335808 B (Go 1.27.5)",
+    "engine": "app/runtime/picoclaw/windows-x64/picoclaw.exe 37619200 B sha256 8d49a71c06645c26cd31ffba527329f0300b3a492c2cf35fec8733e5e1f7b2f0",
+    "ui": "app/runtime/picoclaw/windows-x64/picoclaw-launcher.exe 24624640 B sha256 96bf0aad84a2c4307fffee09cef4cd5570d20b9ee5c8e7d0cc1903c2cf7a82f9"
+   }
+  },
+  "universal_windows_macos_arm64": {
+   "url": "https://usb.u-claw.org.cn/download/xiapan-usb-0.5.9-universal.zip",
+   "file": "xiapan-usb-0.5.9-universal.zip",
+   "size": 51215544,
+   "sha256": "367baa3a2394eb069008689ba4f48e784aa03bd3e721696333666f2dc07daf50",
+   "entries": 30,
+   "files": 29,
+   "data_dir_mode": "040755",
+   "contents": {
+    "main_windows": "虾盘.exe 9335808 B",
+    "main_macos_arm64": "app/bin/xiapan-macos-arm64 8558306 B sha256 dd7d3ae165d8fc072ce2709971584ecced9c584c781a153b264dc1e75f9c8448",
+    "engine_windows": "picoclaw.exe 37619200 B sha256 8d49a71c…",
+    "engine_macos_arm64": "app/runtime/picoclaw/darwin-arm64/picoclaw 35412402 B sha256 8485bc5523adaff9f571d21c4017bcb63926dd0d58819ab8a312faa4ac286de1",
+    "launcher_macos_arm64": "picoclaw-launcher 23154770 B sha256 70a23f3455ec697c6043d6e643fb6e16158375f2efbf34cb03b4fa2261fb5fea"
+   }
+  }
+ },
+ "site": {
+  "root": "/var/www/usb-uclaw (gz 203.195.204.252, nginx 1.24.0)",
+  "deploy_backups": [
+   "backup-20261221-151302",
+   "backup-20261221-151802"
+  ],
+  "metadata": [
+   "/version.json",
+   "/robots.txt",
+   "/sitemap.xml"
+  ],
+  "page_sha256_occurrences": "windows zip + universal zip each once on homepage; version.json 0.5.9-preview/2026-12-21"
+ },
+ "release_blocker_found_and_fixed": {
+  "finding": "make-release-zip.py 对空目录 data/ 写入默认 0600 模式；macOS unzip 解出 data 权限 drw------- → 应用 settings.model.get 报 permission denied，pico.start 失败",
+  "fix": "空目录写 S_IFDIR|0755 (0o040755) + DOS dir bit；test_release_tools.py 加返回码断言。首次上线的 c147a200 / 57a0d378 已被替换为最终 415aafaa / 367baa3a",
+  "verified": "最终通用包解压 data mode drwxr-xr-x；Mac smoke 全过"
+ },
+ "tests": {
+  "local_gates": {
+   "go_test": "117 passed",
+   "go_test_race": "pass",
+   "go_vet": "pass",
+   "node_check": "pass",
+   "py_compile": "pass",
+   "release_tools": "pass (含空目录 040755 回归)",
+   "picoclaw_clean_rebuild": "三平台 6 个 hash 与首次一致"
+  },
+  "public_macos_universal_smoke_final": {
+   "artifact": "最终通用包（与线上下载 SHA 367baa3a… 字节一致，cmp 确认）",
+   "home": "HTTP 200 version=0.5.9-portable-preview",
+   "system_inspect": "darwin arm64 ok",
+   "settings_get_save": "ok",
+   "pico_start": "ok 0.84s running=true",
+   "pico_stop": "ok",
+   "tools_catalog": "portable=0 builtin=5 (macOS 无 Windows 便携工具)",
+   "leftover": "无 xiapan-macos/picoclaw 残留"
+  },
+  "public_windows_package_two_pcs": {
+   "machines": [
+    "pc-6606 AI辅机",
+    "pc-6946 AI主机"
+   ],
+   "download": "HTTP 200，两机 SHA 415aafaa… 与 size 26,533,421 一致；Expand-Archive 解出 23 文件",
+   "baseline": "两机各 33/33 PASS（version=0.5.9-portable-preview、tools.catalog portable=9/builtin=9/ready=9、workspace.escape.rejected ok=false、settings.backup.residue hits=0、pico.start/cache 新 core 8d49a71c…）",
+   "evidence": [
+    "remote-test/pc6606-public059-final-result.json",
+    "remote-test/pc6946-public059-final-result.json"
+   ]
+  },
+  "dev_two_pc_u_pico2": {
+   "baseline": "两机各 33/33 PASS",
+   "mock_chat": "两机各 10/10 PASS",
+   "launcher": "两机 HTTP 302；跨站 /api/auth/setup 403（Origin 与 Sec-Fetch-Site）",
+   "evidence": [
+    "remote-test/pc6606-u2-result.json",
+    "remote-test/pc6946-u2-result.json",
+    "remote-test/pc6606-u2-mock-result.json",
+    "remote-test/pc6946-u2-mock-result.json"
+   ]
+  },
+  "site_online": {
+   "version_json": "0.5.9-preview / 2026-12-21",
+   "content_length": {
+    "windows": 26533421,
+    "universal": 51215544
+   },
+   "sha256_files": "online .sha256 matches local and downloaded zip",
+   "zip_extract_modes": "universal .command/app/bin/runtime 100755；data/ 040755；Windows exe 100755 不影响；txt/md 100644"
+  }
+ },
+ "known_limits": [
+  "macOS 仅验证 Apple Silicon；未签名未公证（不做收费签名）；Intel Mac 未实机",
+  "Windows exe 未 Authenticode 签名，可能 ML 误报",
+  "本轮未对同一实体 U 盘热插拔/exFAT/不同盘符重新验收；为两机 + 公开包实测",
+  "未调用真实云端模型/真实钱包付款；mock 模型只验证协议链路",
+  "未做 VirusTotal 扫描",
+  "Linux 未纳入通用包",
+  "B2 env Key/AIGC 脚本泄 Key 不在 0.5.9 范围"
+ ]
+}

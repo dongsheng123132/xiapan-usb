@@ -10,7 +10,7 @@
 
 **A portable AI USB drive: a lightweight interface, your wallet and API key, local program caching, and emergency maintenance tools.**
 
-![Preview](https://img.shields.io/badge/version-0.5.9--dev-8b6b33)
+![Preview](https://img.shields.io/badge/version-0.5.9--portable--preview-8b6b33)
 ![Go](https://img.shields.io/badge/Go-1.27.5%2B-367a8d)
 ![License](https://img.shields.io/badge/license-MIT-527c46)
 ![AI optional](https://img.shields.io/badge/AI-optional-4c7770)
@@ -22,12 +22,12 @@
 
 ## Download and install
 
-**Release status:** this source tree is `0.5.9-portable-preview` (not released yet). The table below lists the currently published 0.5.8 packages and their live SHA-256.
+**Release status:** `0.5.9-portable-preview` is published. The packages below include PicoClaw v0.3.1-u-pico.2 and the 0.5.9 audit fixes; their SHA-256 values are for the files served at <https://usb.u-claw.org.cn/download/>.
 
-| Package | Platforms | Size | SHA-256 (live 0.5.8; source 0.5.9 not released) |
+| Package | Platforms | Size | SHA-256 |
 | --- | --- | --- | --- |
-| Windows-only (live 0.5.8) | Windows 10/11 x64 | 29.9 MB | `cd8975b840382a09d3d95ce20e2faf5d94142eaec735f734ed1e1347be98d22e` |
-| Universal (live 0.5.8) | Windows + Apple Silicon macOS | 57.2 MB | `c49896a7b0c626b6f3e946be854b88464956d158b69145de1b618198cf6aaaef` |
+| Windows-only | Windows 10/11 x64 | 26.5 MB | `415aafaab85ee2ee20a745b8914c255407b3c90a5fbeb80bb1baec76cf50c1d4` |
+| Universal | Windows + Apple Silicon macOS | 51.2 MB | `367baa3a2394eb069008689ba4f48e784aa03bd3e721696333666f2dc07daf50` |
 
 Download page: <https://usb.u-claw.org.cn/> · machine-readable version: <https://usb.u-claw.org.cn/version.json>
 

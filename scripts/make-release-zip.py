@@ -93,7 +93,12 @@ def main() -> int:
                         rel = path.relative_to(source).as_posix() + "/"
                         entry = f"{args.prefix.strip('/')}/{rel}" if args.prefix else rel
                         check(entry)
-                        zf.writestr(zipfile.ZipInfo(entry, date_time=_mtime(path)), b"")
+                        info = zipfile.ZipInfo(entry, date_time=_mtime(path))
+                        info.create_system = 3
+                        # Without S_IFDIR+0755, unzip creates data/ mode 0600;
+                        # macOS then denies the app access to its own data dir.
+                        info.external_attr = (0o040755 << 16) | 0x10
+                        zf.writestr(info, b"")
         os.replace(temporary, output)
     except BaseException:
         if temporary.exists():

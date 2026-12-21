@@ -7,17 +7,18 @@
 - **重建产物**：三平台 core/launcher（Windows x64 / macOS arm64 / macOS x64）重新构建，`catalog/picoclaw.json` 已更新 hash 与 `distribution: u-pico.2`；`scripts/build-picoclaw-pinned.py` 增加 Go 版本门槛与补丁 marker。
 - **两台 Windows 电脑复测**：pc-6606 / pc-6946 上 0.5.9 + u-pico.2 baseline 33/33、mock 模型聊天 10/10、launcher 启动 + 跨站 setup 403 全通过；缓存核心 hash `8d49a71c…`。
 
-## 0.5.9-portable-preview（未发布）· 2026-12-20
+## 0.5.9-portable-preview · 2026-12-21
 
 **来源：2026-12-20 审计 + 两台 Windows 电脑 u-link 实测回归（本轮修复范围见 `.cache/audit/0.5.9-SPEC.md`）。**
 
+- **发行物**：Windows 单平台包 `xiapan-usb-0.5.9-preview-windows-x64.zip`（26,533,421 B，SHA-256 `415aafaab85ee2ee20a745b8914c255407b3c90a5fbeb80bb1baec76cf50c1d4`）；通用包 `xiapan-usb-0.5.9-universal.zip`（51,215,544 B，SHA-256 `367baa3a2394eb069008689ba4f48e784aa03bd3e721696333666f2dc07daf50`）。均含 PicoClaw v0.3.1-u-pico.2、Go 1.27.5 主程序。
 - **凭证明文**：覆盖凭证文件（`data/wallet/device.json`、`data/settings/model.json`）前先净化备份（不含 apiKey/pendingKey/pendingFrom/api_key）；`.security.yml` 不再备份；清除/轮换/改地址后清理旧 key 的历史备份；`saveChat` 不再写全量历史备份。
 - **安全边界**：`workspace.files` 仅允许项目内目录；`requireBuiltinTool` 纳入便携工具并按平台过滤；MCP 缓存按请求参数区分且 initialize 清空；孤儿 Gateway 归属根补 `app/runtime/picoclaw`；保存设置/钱包时若 AI 正在运行则延迟重启；Windows 进程检测固定系统 PowerShell 并强制 UTF-8/数组。
 - **产品范围**：按 PRODUCT 移除 U-Claw/U-DSH 6 条 portable 条目（Windows 9 款/ Mac 0 款），打包不再复制 `app/portable-apps`；验收脚本恢复 9 款口径。
 - **构建/发布**：源码指纹纳入 `skills/**`、`scripts/**` 并排除 `__pycache__`/`.pyc`/`.DS_Store`/`._*`，Python 与 PowerShell 同步；`make-release-zip.py` 写完整 Unix 权限位（`0o100755`/`0o100644`）、原子写出、拒绝符号链接；CI 固定 Go 1.27.5、Linux race、release tools 测试。
 - **前端**：模型设置保存后更新 revision（改地址 warning → 补 Key 再保存不再必然冲突）；`confirm()` 固定 sid/version；`send()` 在 `chat.read` 完成后才解锁输入。
-- **文档**：版本统一 0.5.9-portable-preview（未发布）；README 下载表更新为当前线上 0.5.8 实测 SHA-256；Go 发版要求 1.27.5+；修复过期 CI/验证口径。
-- **未包含（下一阶段）**：PicoClaw v0.3.1 安全补丁回补（launcher CSRF / exec deny / write_file / x/text、x/crypto、Go stdlib）与三平台固定产物重建；真实钱包付款/真实云模型/实体 U 盘热插拔验收。本次远程回归用 Go 1.27.3 构建测试 exe，正式发行需用 Go 1.27.5+ 重建。
+- **文档**：版本统一 0.5.9-portable-preview；README 下载表更新为 0.5.9 实测 SHA-256；Go 发版要求 1.27.5+；修复过期 CI/验证口径。
+- **未包含（下一阶段）**：真实钱包付款/真实云模型/实体 U 盘热插拔验收；macOS 未签名未公证，Intel Mac 与 Finder 首次信任仍待验证。
 
 ## 0.5.8 发行修正 · 2026-11-02
 

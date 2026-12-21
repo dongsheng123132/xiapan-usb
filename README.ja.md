@@ -8,7 +8,7 @@
 
 **軽量な AI インターフェース、持ち運べるウォレットと API キー、PC 上のプログラムキャッシュ、オフラインのメンテナンスツール。**
 
-![Preview](https://img.shields.io/badge/version-0.5.9--dev-8b6b33)
+![Preview](https://img.shields.io/badge/version-0.5.9--portable--preview-8b6b33)
 ![Go](https://img.shields.io/badge/Go-1.27.5%2B-367a8d)
 ![License](https://img.shields.io/badge/license-MIT-527c46)
 ![AI optional](https://img.shields.io/badge/AI-optional-4c7770)
@@ -18,7 +18,7 @@
 > [!NOTE]
 > **現在はプレビュー版です。** パッケージの作成手順は Windows x64、macOS Apple Silicon と Intel に対応します。Apple Silicon は ExFAT の実物 USB で起動、ファイル操作、認証情報変更後の再起動と終了を検証済みです。Intel と Finder の初回許可は未検証です。Windows のツールが Mac でも使えるわけではありません。[製品範囲（中国語）](docs/PRODUCT.md)も確認してください。
 
-**リリース状況：** このソースツリーは `0.5.9-portable-preview`（未リリース）です。現在オンラインで配布中の 0.5.8 パッケージと SHA-256 は <https://usb.u-claw.org.cn/version.json> を参照してください。
+**リリース状況：** `0.5.9-portable-preview` を公開しました（PicoClaw v0.3.1-u-pico.2 と 0.5.9 の監査修正を含む）。パッケージと SHA-256 は <https://usb.u-claw.org.cn/version.json> を参照してください。
 
 ## AI と応急ツールを持ち歩く
 

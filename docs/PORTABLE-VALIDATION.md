@@ -2,6 +2,8 @@
 
 应用版本：0.5.9-portable-preview。PicoClaw：v0.3.1 / u-pico.2。2026-10-14。
 
+**2026-12-21 发布验证**：Windows 单平台包与 Windows+Apple Silicon 通用包已上线；两机公开下载运行 baseline 33/33、Mac Apple Silicon 通用包 smoke 通过；详见 [release-0.5.9-20261221.json](evidence/release-0.5.9-20261221.json)。
+
 ## 源码与交付链路
 
 当前 main 是 0.5.x 随身 AI 便携主线。自建界面、钱包、固定Pico、传统工具来自同一源码仓；发盘目录由 scripts/package-portable.py 生成。
