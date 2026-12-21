@@ -65,7 +65,7 @@ git push -u origin codex/macos-portable
 
 ## 固定版本与制盘
 
-源码 go 1.24 是最低可编译版本，发版与 CI 固定使用 Go 1.27.5，以修复标准库漏洞。重建固定的 PicoClaw v0.3.1 核心和官方 Web UI 需要上游要求的 Go 1.25.11、Node.js `^20.19.0 || ^22.13.0 || >=24`、pnpm 10.33.0，以及 Python 3.11+。这些是维护者的构建依赖，成品用户无需安装。
+源码 go 1.24 是最低可编译版本，发版与 CI 固定使用 Go 1.27.5，以修复标准库漏洞。重建固定的 PicoClaw v0.3.1 / u-pico.2 核心和官方 Web UI 同样要求 Go ≥1.27.5（上游源码的 go 指令为 1.25.12；`scripts/build-picoclaw-pinned.py` 会拒绝低于 1.27.5 的 Go）、Node.js `^20.19.0 || ^22.13.0 || >=24`、pnpm 10.33.0，以及 Python 3.11+。这些是维护者的构建依赖，成品用户无需安装。
 
 ```powershell
 python scripts/build-picoclaw-pinned.py

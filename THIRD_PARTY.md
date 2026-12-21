@@ -4,7 +4,7 @@
 
 | 资源 | 本轮版本与来源 | 许可证 |
 | --- | --- | --- |
-| PicoClaw core + launcher | [固定 v0.3.1 源码，发行补丁 u-pico.1](https://github.com/sipeed/picoclaw/releases/tag/v0.3.1) | MIT，全文见 licenses/PicoClaw-MIT.txt |
+| PicoClaw core + launcher | [固定 v0.3.1 源码，发行补丁 u-pico.2](https://github.com/sipeed/picoclaw/releases/tag/v0.3.1) | MIT，全文见 licenses/PicoClaw-MIT.txt |
 | WinDirStat 可选便携工具 | [官方 2.9.0 便携包](https://github.com/windirstat/windirstat/releases/tag/release/v2.9.0) | GPL-2.0；工具目录保留 LICENSE.md，工具包附对应源码 |
 | PeaZip 可选便携工具 | [官方 11.3.0 WIN64 Portable](https://github.com/peazip/PeaZip/releases/tag/11.3.0) | LGPL-3.0；依赖另按 res/share/copying/third-parties 保留各自声明，工具包附 PeaZip 主项目源码 |
 | Notepad++ | [官方 8.9.8.1 x64 Portable](https://github.com/notepad-plus-plus/notepad-plus-plus/releases/tag/v8.9.8.1) | GPL-3.0，保留官方 license.txt，附对应主项目源码 |
@@ -14,7 +14,7 @@
 
 `skills/aigc/` 下的作图/音乐脚本（`gen-image.mjs`、`gen-music.mjs`、`gen-bgm.mjs`）来自 [U-King 开源仓库](https://github.com/dongsheng123132/u-king) 的 `src-tauri/skills/aigc/scripts/`，MIT 许可证；本仓库据此精简了一份随虾盘发行的技能说明，并修正下载图片时未携带鉴权头的问题。脚本直连虾盘云，按次扣费。
 
-PicoClaw 按固定 v0.3.1 源码构建，发行补丁禁用自更新入口，修正 Windows launcher 对已附着 Gateway 的进程存活判断，并在重启前发现已有核心，避免快速操作时重复启动。源代码压缩包与最终三平台 core/launcher 哈希记录在 `catalog/picoclaw.json`，补丁与构建方法为 `scripts/build-picoclaw-pinned.py`。
+PicoClaw 按固定 v0.3.1 源码构建。u-pico.2 在禁用自更新、修正 Windows launcher 进程存活判断与重启发现之外，回补了 upstream 已合并的安全/数据修复（launcher setup 跨站拒绝、exec deny 规则不被自定义 allow 绕过、write_file 不再引导整文件覆盖、Anthropic 历史 tool_use 解析、/clear 路由清理），并把 Go 工具链要求提高到 1.27.5、`x/text` 升到 0.39.0、`x/crypto` 升到 0.53.0。源代码压缩包与最终三平台 core/launcher 哈希记录在 `catalog/picoclaw.json`；补丁、commit 清单与构建方法为 `scripts/build-picoclaw-pinned.py` 与 `scripts/picoclaw-patches/README.md`。
 
 `package-portable.py` 包含六款常用便携工具，以及 `catalog/emergency-tools.json` 固定的 CrystalDiskInfo 9.9.3、PhotoRec/TestDisk 7.2。CrystalDiskInfo 保留 MIT 通知；PhotoRec/TestDisk 保留 GPL 与依赖声明。来源记录、对应源码和依赖材料来自已准备的资源包，分别置于 `app/tool-sources/`、`app/extras/sources/` 与 `app/extras/licenses/`；未修改第三方维护工具二进制。
 

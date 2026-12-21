@@ -1,5 +1,12 @@
 # 更新日志
 
+## PicoClaw u-pico.2 升级 · 2026-12-21
+
+- **安全/数据修复回补**（不换 v0.3.1 基线）：`f5b2ce7` launcher setup 跨站拒绝、`9721c36`+`ff247b6` exec deny 规则不被自定义 allow 绕过、`8f891d5`+`a680d8f` write_file 不再引导破坏性覆盖、`994c0ae` Anthropic 历史 tool_use 解析、`c4fb7a2` `/clear` 路由清理；补丁在 `scripts/picoclaw-patches/`，由 `scripts/build-picoclaw-pinned.py` 按固定顺序应用。
+- **依赖/工具链**：Go 1.27.5、`go 1.25.12` 指令、`golang.org/x/text v0.39.0`、`golang.org/x/crypto v0.53.0`。
+- **重建产物**：三平台 core/launcher（Windows x64 / macOS arm64 / macOS x64）重新构建，`catalog/picoclaw.json` 已更新 hash 与 `distribution: u-pico.2`；`scripts/build-picoclaw-pinned.py` 增加 Go 版本门槛与补丁 marker。
+- **两台 Windows 电脑复测**：pc-6606 / pc-6946 上 0.5.9 + u-pico.2 baseline 33/33、mock 模型聊天 10/10、launcher 启动 + 跨站 setup 403 全通过；缓存核心 hash `8d49a71c…`。
+
 ## 0.5.9-portable-preview（未发布）· 2026-12-20
 
 **来源：2026-12-20 审计 + 两台 Windows 电脑 u-link 实测回归（本轮修复范围见 `.cache/audit/0.5.9-SPEC.md`）。**

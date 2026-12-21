@@ -4,24 +4,24 @@
   "platforms": {
     "windows/amd64": {
       "path": "runtime/picoclaw/windows-x64/picoclaw.exe",
-      "sha256": "ff59c3dcae78e320d44f1bbf4fa2361192e56309f35d8ebdd2a312e2b765a6de",
+      "sha256": "8d49a71c06645c26cd31ffba527329f0300b3a492c2cf35fec8733e5e1f7b2f0",
       "launcher_path": "runtime/picoclaw/windows-x64/picoclaw-launcher.exe",
-      "launcher_sha256": "5b3aeee234091ddb2662b752131152a97849fda1d99b8c3b85cbdc4426928c48"
+      "launcher_sha256": "96bf0aad84a2c4307fffee09cef4cd5570d20b9ee5c8e7d0cc1903c2cf7a82f9"
     },
     "darwin/arm64": {
       "path": "runtime/picoclaw/darwin-arm64/picoclaw",
-      "sha256": "d3c21eeef232da679ff874a45d8bd0318111cc422ecc3339913bf5ef36da7bf4",
+      "sha256": "8485bc5523adaff9f571d21c4017bcb63926dd0d58819ab8a312faa4ac286de1",
       "launcher_path": "runtime/picoclaw/darwin-arm64/picoclaw-launcher",
-      "launcher_sha256": "24b5816c89311f8f92091f6d8d4b45f243f5138fbfb32f7d10c79a8b9b46cbb8"
+      "launcher_sha256": "70a23f3455ec697c6043d6e643fb6e16158375f2efbf34cb03b4fa2261fb5fea"
     },
     "darwin/amd64": {
       "path": "runtime/picoclaw/darwin-x64/picoclaw",
-      "sha256": "92f04e66265cb601e197440f5c3bcf0af8380b1baef8ace579946fcd2b5b0139",
+      "sha256": "eb779f9e57a348a42589d5c0d7a3d973af58f02d3319a88f3b9d19837c7812df",
       "launcher_path": "runtime/picoclaw/darwin-x64/picoclaw-launcher",
-      "launcher_sha256": "8672849a9f1b2d619e53996b0520a1f9b40c87673e1ae40032fa4821bb2cc300"
+      "launcher_sha256": "02e8be498b09efb3e3c9aef490065ae1091f500e84409459a1159e7dee31418a"
     }
   },
-  "distribution": "u-pico.1",
+  "distribution": "u-pico.2",
   "source_url": "https://codeload.github.com/sipeed/picoclaw/zip/refs/tags/v0.3.1",
   "source_sha256": "22507443b0fdd3835cd461cfe1a15e6565702a55b7dd0aa53bbbb0e0ee96484e",
   "updates_enabled": false

@@ -1,0 +1,48 @@
+From ff247b63ac815dce10c0a799caed53194d8193ac Mon Sep 17 00:00:00 2001
+From: danmobot <270805001+danmobot@users.noreply.github.com>
+Date: Tue, 23 Jun 2026 20:47:15 +0100
+Subject: [PATCH] fix(exec): preserve additive custom allow behavior
+
+---
+ pkg/tools/shell.go      |  2 +-
+ pkg/tools/shell_test.go | 17 +++++++++++++++++
+ 2 files changed, 18 insertions(+), 1 deletion(-)
+
+diff --git a/pkg/tools/shell.go b/pkg/tools/shell.go
+index 3d5a97fe849..95690f16322 100644
+--- a/pkg/tools/shell.go
++++ b/pkg/tools/shell.go
+@@ -1162,7 +1162,7 @@ func (t *ExecTool) guardCommand(command, cwd string) string {
+ 		}
+ 	}
+ 
+-	if len(t.allowPatterns) > 0 || len(t.customAllowPatterns) > 0 {
++	if len(t.allowPatterns) > 0 {
+ 		if !t.commandMatchesAllowPattern(lower) {
+ 			return "Command blocked by safety guard (not in allowlist)"
+ 		}
+diff --git a/pkg/tools/shell_test.go b/pkg/tools/shell_test.go
+index 5312283b0a7..a3399ede144 100644
+--- a/pkg/tools/shell_test.go
++++ b/pkg/tools/shell_test.go
+@@ -1970,3 +1970,20 @@ func TestShellTool_CustomAllowStillPermitsSafeMatch(t *testing.T) {
+ 		t.Fatalf("safe custom-allowed command should pass guard, got: %q", got)
+ 	}
+ }
++
++func TestShellTool_CustomAllowDoesNotBecomeStrictAllowlist(t *testing.T) {
++	cfg := &config.Config{}
++	cfg.Tools.Exec.EnableDenyPatterns = true
++	cfg.Tools.Exec.CustomAllowPatterns = []string{`^jq\b`}
++	cfg.Tools.Exec.CustomDenyPatterns = []string{`\$env\b`, `(^|[^.$a-z0-9_])env([^a-z0-9_]|$)`}
++
++	tool, err := NewExecToolWithConfig(t.TempDir(), false, cfg)
++	if err != nil {
++		t.Fatalf("NewExecToolWithConfig() error: %v", err)
++	}
++
++	got := tool.guardCommand("ls", t.TempDir())
++	if got != "" {
++		t.Fatalf("custom allow patterns should not become a strict allowlist, got: %q", got)
++	}
++}

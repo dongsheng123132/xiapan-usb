@@ -3,7 +3,7 @@
 Sources, npm packages and Go modules are pinned by checksums/lockfiles.
 Removes self-update entry points and fixes attached-process liveness on Windows.
 """
-import argparse, hashlib, json, os, pathlib, shutil, subprocess, urllib.request, zipfile
+import argparse, hashlib, json, os, pathlib, re, shutil, subprocess, urllib.request, zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 MANIFEST_PATH = ROOT / "catalog/picoclaw.json"
@@ -15,6 +15,16 @@ DIST = PINNED["distribution"]
 CACHE = ROOT / ".cache" / "picoclaw-source"
 SOURCE = CACHE / ("picoclaw-" + VERSION)
 SLOTS = {"windows/amd64": "windows-x64", "darwin/arm64": "darwin-arm64", "darwin/amd64": "darwin-x64"}
+UPSTREAM_PATCHES = (
+    "f5b2ce7.patch",  # launcher setup cross-site CSRF guard
+    "9721c36.patch",  # exec deny patterns stay active for custom allow rules
+    "ff247b6.patch",  # preserve additive custom allow behaviour
+    "8f891d5.patch",  # write_file must not coach destructive overwrite
+    "a680d8f.patch",  # gate overwrite guidance on available tools
+    "994c0ae.patch",  # Anthropic tool_use name/args on reloaded history
+    "c4fb7a2.patch",  # clear routed agent session
+)
+PATCH_MARKER = SOURCE / ".u-pico-u-pico.2-patches"
 
 def sha(path):
     with open(path, "rb") as f:
@@ -32,6 +42,33 @@ def patch(path, old, new):
         raise RuntimeError(f"upstream patch context changed: {path}")
     path.write_text(text.replace(old, new), encoding="utf-8", newline="\n")
 
+def check_go_version():
+    output = subprocess.check_output(["go", "version"], text=True).strip()
+    match = re.search(r"go1\.(\d+)\.(\d+)", output)
+    if not match or (1, int(match.group(1)), int(match.group(2))) < (1, 27, 5):
+        raise RuntimeError("Go 1.27.5+ is required to rebuild u-pico.2 (stdlib security fixes); found: " + output)
+
+def apply_upstream_patches(env):
+    if PATCH_MARKER.exists():
+        return
+    # git apply needs a repository rooted at the extracted source; the cache is
+    # inside this repo's ignored .cache, so initialise a nested repo for it.
+    subprocess.run(["git", "-C", str(SOURCE), "init", "-q"], check=True)
+    for name in UPSTREAM_PATCHES:
+        patch_file = ROOT / "scripts" / "picoclaw-patches" / name
+        result = subprocess.run(
+            ["git", "-C", str(SOURCE), "apply", "--whitespace=nowarn", str(patch_file)],
+            capture_output=True, text=True,
+        )
+        if result.returncode != 0:
+            raise RuntimeError(f"upstream patch failed: {name}: {result.stderr.strip()}")
+    # 9721c36 adds a log import needed by a newer provider base; v0.3.1 would
+    # fail to compile with it.
+    patch(SOURCE / "pkg/providers/openai_compat/provider.go", '\n\t"log"\n', '\n')
+    run(["go", "mod", "edit", "-go=1.25.12"], SOURCE, env)
+    run(["go", "get", "golang.org/x/text@v0.39.0", "golang.org/x/crypto@v0.53.0"], SOURCE, env)
+    PATCH_MARKER.write_text("u-pico.2 upstream patches + dependency bumps\n", encoding="utf-8")
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--platform", action="append", choices=list(SLOTS))
@@ -48,8 +85,13 @@ def main():
     if sha(archive) != SOURCE_SHA:
         raise RuntimeError("fixed source checksum mismatch")
     if not args.reuse_source or not SOURCE.exists():
+        # Extraction overwrites archive files but would leave the patch marker
+        # (and any other residue) behind; a non-reuse build must start clean so
+        # the u-pico.2 patches and dependency bumps always run again.
+        shutil.rmtree(SOURCE, ignore_errors=True)
         with zipfile.ZipFile(archive) as z:
             z.extractall(CACHE)
+    check_go_version()
     patch(SOURCE / "cmd/picoclaw/main.go", '\n\t"github.com/sipeed/picoclaw/pkg/updater"', "")
     patch(SOURCE / "cmd/picoclaw/main.go", '\n\t\tupdater.NewUpdateCommand("picoclaw"),', "")
     patch(SOURCE / "web/backend/api/router.go", "h.registerUpdateRoutes(mux)", "// U-PicoClaw distribution: updates are disabled.")
@@ -67,13 +109,15 @@ def main():
     (SOURCE / "pkg/pid/portable_process.go").write_text(
         'package pid\n\n// IsProcessRunning exposes the existing OS liveness probe for the portable launcher.\nfunc IsProcessRunning(pid int) bool { return isProcessRunning(pid) }\n',
         encoding="utf-8", newline="\n")
-    # v0.3.1's React frontend has no self-update control; disabling the API also
-    # prevents a manually constructed request from replacing launcher/core.
-    frontend = SOURCE / "web/frontend"
     env = os.environ.copy()
     env["CGO_ENABLED"] = "0"
     env["GOCACHE"] = str(ROOT / ".cache/go-build-upstream")
     env["GOMODCACHE"] = str(ROOT / ".cache/go-mod-upstream")
+    env["GOTOOLCHAIN"] = "local"
+    apply_upstream_patches(env)
+    # v0.3.1's React frontend has no self-update control; disabling the API also
+    # prevents a manually constructed request from replacing launcher/core.
+    frontend = SOURCE / "web/frontend"
     if args.reuse_frontend:
         if not args.reuse_source or not (SOURCE / "web/backend/dist/index.html").is_file():
             raise RuntimeError("--reuse-frontend requires --reuse-source with an existing frontend build")

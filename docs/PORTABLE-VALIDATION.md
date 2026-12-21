@@ -1,6 +1,6 @@
 # U-PicoClaw 便携发行验证
 
-应用版本：0.5.9-portable-preview。PicoClaw：v0.3.1 / u-pico.1。2026-10-14。
+应用版本：0.5.9-portable-preview。PicoClaw：v0.3.1 / u-pico.2。2026-10-14。
 
 ## 源码与交付链路
 
